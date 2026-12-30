@@ -112,8 +112,8 @@ dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max
 #log{width:100%;margin-top:14px;padding:10px 14px;border:0;background:color-mix(in srgb,var(--t) 11%,transparent);color:inherit;font-size:16px;font-weight:400;display:block}
 #log span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}#log span+span{margin-top:3px}#log .sum{font-weight:600;font-size:18px}
 .day i{display:flex;gap:3px;height:5px}.day i u{width:5px;height:5px;border-radius:9px;background:currentColor}
-#dsum{margin-top:4px;color:var(--soft)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;align-items:end;gap:10px;padding-block:12px 0;margin-top:14px}.row .len{grid-column:1/-1;font-weight:600;display:flex;justify-content:space-between;gap:10px}.row .len span{font-weight:400;color:var(--soft)}
-.row .x{height:52px;padding:0;color:var(--miss);font-size:22px}#add{margin-top:18px}#still{margin-top:12px;font-size:15px;color:var(--soft)}
+#dsum{margin-top:4px;color:var(--soft)}.row{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px;padding-block:12px 0;margin-top:14px}.row .head{grid-column:1/-1;display:flex;align-items:center;gap:10px}.row .len{flex:1;font-weight:600;display:flex;flex-wrap:wrap;gap:0 10px}.row .len span{font-weight:400;color:var(--soft)}
+.row .x{min-height:44px;padding:4px 14px;color:var(--miss);border-color:var(--miss);font-size:16px}#add{margin-top:18px}#still{margin-top:12px;font-size:15px;color:var(--soft)}
 @media(max-width:600px){.hero{display:flex;flex-direction:column;align-items:stretch}.hero>div{flex:none}#clock{flex:1 1 0;width:auto;max-width:100%;min-height:84px;max-height:min(270px,36svh);margin:auto}}
 @media(max-width:600px) and (max-height:640px){#clock{max-width:100%;max-height:26svh;min-height:64px}#log{margin-top:8px;padding:6px 12px;min-height:44px;font-size:15px}#log .sum{font-size:16px}}
 #dt:focus,#it:focus{outline:none}
@@ -156,7 +156,7 @@ dialog li svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:var(--
   <div class="calhead"><h2 id="mon"></h2><button id="now">Today</button><button id="prev" aria-label="Month before">&#8592;</button><button id="next" aria-label="Month after">&#8594;</button></div>
   <p id="sum"></p>
   <div class="grid" id="dows"></div><div class="grid" id="cal" style="margin-top:6px"></div>
-  <p class="tip">Tap any day to see, add or change its times. Dots mean more than one clock-in that day.</p>
+  <p class="tip">Tap any day to see, add, change or delete its times. Dots mean more than one clock-in that day.</p>
 </div></section>
 
 <section id="send" class="band"><div class="in"><h2>Hours for your boss</h2>
@@ -334,17 +334,21 @@ $('mf').noValidate=true;$('mf').onsubmit=e=>{e.preventDefault();finish($('mo').v
 
 /* one day's times */
 let ed=null;
-const rowHTML=s=>`<div class="row" data-id="${esc(s.id)}"><p class="len"></p><label>Started<input type="time" class="a" id="a-${esc(s.id)}" value="${esc(s.in)}"></label><label>Finished<input type="time" class="b" id="b-${esc(s.id)}" value="${esc(s.out)}"></label><button type="button" class="x">&#215;</button>
+const rowHTML=s=>`<div class="row" data-id="${esc(s.id)}"><div class="head"><p class="len"></p><button type="button" class="x">Delete</button></div><label>Started<input type="time" class="a" id="a-${esc(s.id)}" value="${esc(s.in)}"></label><label>Finished<input type="time" class="b" id="b-${esc(s.id)}" value="${esc(s.out)}"></label>
 ${s.brk?`<label class="wide">Unpaid break<select class="c" id="c-${esc(s.id)}"><option value="${s.brk}">${s.brk} minutes</option><option value="0">No break</option></select></label>`:''}</div>`;
 /* keeps each time's number and length, and the day's total, right while times are typed */
 function sums(){let T=0,n=0;const R=[...$('rows').children];
   for(const r of R){const s={in:r.querySelector('.a').value,out:r.querySelector('.b').value,brk:+(r.querySelector('.c')?.value||0)},m=s.in&&s.out>s.in?len(s):0;T+=m;n++;
-    r.querySelector('.len').innerHTML=`${R.length>1?'Time '+n:'Your time'}<span>${m?dur(m):s.in&&!s.out&&ed.k===today()?'at work now':''}</span>`;r.querySelector('.x').setAttribute('aria-label',`Remove time ${n}`)}
+    r.querySelector('.len').innerHTML=`${R.length>1?'Time '+n:'Your time'}<span>${m?dur(m):s.in&&!s.out&&ed.k===today()?'at work now':''}</span>`;r.querySelector('.x').setAttribute('aria-label',`Delete time ${n}`)}
   $('dsum').textContent=T?`${dur(T)} in total`:R.length?'Add when you started and finished':'No times on this day';$('add').textContent=R.length?'Add another time':'Add a time'}
 const addRow=()=>{$('rows').insertAdjacentHTML('beforeend',rowHTML({id:newId(),in:'',out:'',brk:0}));sums();$('rows').lastChild.scrollIntoView({block:'nearest'})};
 function edit(k){const S=all().filter(s=>s.date===k);ed={k,S};$('dt').textContent=nice(k);$('de').textContent='';$('still').hidden=k!==today();$('rows').innerHTML=S.map(rowHTML).join('');$('dlg').showModal();S.length?sums():addRow()}
 $('add').onclick=addRow;$('cancel').onclick=()=>$('dlg').close();$('rows').oninput=()=>{$('de').textContent='';sums()};
-$('rows').onclick=e=>{if(e.target.matches('.x')){e.target.closest('.row').remove();$('de').textContent='';sums()}};
+/* Delete works at once, with Undo. If something else on the day was changed too, it waits for Save so that change isn't lost. */
+$('rows').onclick=e=>{if(!e.target.matches('.x'))return;const r=e.target.closest('.row'),s=ed.S.find(x=>x.id===r.dataset.id);r.remove();$('de').textContent='';sums();if(!s)return;
+  const same=[...$('rows').children].every(q=>{const o=ed.S.find(x=>x.id===q.dataset.id),a=q.querySelector('.a').value,b=q.querySelector('.b').value;return o?a===o.in&&b===o.out&&+(q.querySelector('.c')?.value||0)===o.brk:!a&&!b});
+  if(!same||$('rows').children.length<ed.S.length-1)return $('de').textContent='Tap Save to finish deleting.';
+  $('dlg').close();put({[s.id]:null});toast(`Deleted ${clock(s.in)}${s.out?' to '+clock(s.out):''}`,{[s.id]:s})};
 $('df').onsubmit=e=>{e.preventDefault();
   const bad=m=>{$('de').textContent=m;$('de').scrollIntoView({block:'nearest'})},R=[];
   for(const r of $('rows').children){const s={id:r.dataset.id,date:ed.k,in:r.querySelector('.a').value,out:r.querySelector('.b').value,brk:+(r.querySelector('.c')?.value||0)};

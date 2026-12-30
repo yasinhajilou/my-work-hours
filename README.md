@@ -34,4 +34,4 @@ Anyone with the code can read and change the hours. The widget link can only clo
 
 In the browser on the phone, in `localStorage`: `pend` holds changes not yet sent online (everything, if online saving is off) and `srv` holds the phone's copy of what is online. Keep both keys and their format (`{id: {date, in, out, brk}}`), or saved hours will be lost. Online, the same entries are in the Redis hash `shifts`.
 
-After changing the app, raise the version in `sw.js` (`hours-v4`) so phones pick it up.
+After changing the app, raise the version in `sw.js` (`hours-v5`) so phones pick it up.
