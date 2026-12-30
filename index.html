@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My work hours</title>
+<meta name="description" content="Clock in, clock out, and see your hours added up.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd036">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My hours">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}body{margin:0}[hidden]{display:none!important}
+#copy.second{background:none;color:var(--navy);min-height:52px;font-size:17px}#share{width:100%;min-height:64px;margin-top:12px;background:var(--navy);border-color:var(--navy);color:#fff;font-size:20px;font-weight:600}
+#keep{border-top:2px solid var(--navy);margin-top:28px;padding-top:18px}#keep p{font-size:15px;margin-bottom:12px}#keep div{display:flex;flex-wrap:wrap;gap:10px}#keep button{flex:1 1 150px;background:none;border-color:var(--navy)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10183a);--ink:light-dark(#18235a,#f3f5ff);--soft:light-dark(#4d5684,#b9c1e6);--line:light-dark(#d5daee,#36427a);--field:light-dark(#fff,#1a2450);--work:light-dark(#2b50d0,#4c70ee);--sun:#ffd036;--navy:#18235a;--miss:light-dark(#c9302c,#ff8f86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1000px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:17px;font-weight:500}h2{font-size:28px;line-height:1.15;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--field);padding:8px 18px;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--work);outline-offset:3px}
+input,select{height:52px;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--field);padding:0 12px}
+label{display:block;font-size:15px;font-weight:500}label>*{margin-top:4px;font-weight:400;font-size:17px}
+.main{background:var(--work);color:#fff;border-color:var(--work);font-weight:600}
+.bare{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+
+#top{--b:var(--sun);--t:var(--navy);background:var(--b);color:var(--t);transition:background .4s;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+#top.on{--b:#2b50d0;--t:#fff}
+#top :focus-visible{outline-color:var(--t)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,5vw,64px);align-items:center;margin-top:16px}
+#clock{width:100%;max-width:380px;display:block;margin:auto}
+#say{font-size:clamp(32px,5vw,50px);line-height:1.08;font-weight:700}
+#sub{margin-top:8px;font-size:18px;min-height:27px}
+#go{width:100%;min-height:92px;margin-top:22px;border:0;border-radius:24px;font-size:30px;font-weight:700;background:var(--navy);color:#fff;box-shadow:0 7px 0 #0b1236}
+#top.on #go{background:var(--sun);color:var(--navy);box-shadow:0 7px 0 #b98b00}
+#go:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #0b1236}
+#fix{width:100%;margin-top:14px;color:inherit}
+#missed{background:#fff;color:var(--navy);border-radius:20px;padding:20px;margin-top:24px;color-scheme:light}
+#missed h2{font-size:22px}#missed form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+#missed label{flex:1 1 150px}#missed input,#missed button{border-color:#b8c0e0;background:#fff;color:var(--navy)}#missed .main{background:#2b50d0;border-color:#2b50d0;color:#fff;min-height:52px}
+.err{color:var(--miss);font-weight:500}#missed .err{color:#c9302c;margin-top:8px}
+#note{background:var(--navy);color:#fff}#note p{padding-block:12px;font-size:15px}
+
+.calhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.calhead h2{flex:1 1 200px}
+.calhead button{min-width:52px}
+#sum{margin:6px 0 18px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(3px,.8vw,8px)}
+.dow{text-align:center;font-size:14px;color:var(--soft)}
+.day{min-height:clamp(58px,9vw,84px);padding:6px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-color:var(--line);font-weight:400;line-height:1.2}
+.day b{font-size:clamp(13px,2.2vw,19px);font-weight:600;white-space:nowrap}
+.day.w{background:var(--work);border-color:var(--work);color:#fff}
+.day.m{background:var(--field);border:3px solid var(--miss);color:var(--miss)}
+.day.t span{background:var(--sun);color:var(--navy);border-radius:99px;padding:1px 9px;font-weight:600}
+.day:disabled{border-color:transparent;background:none}
+.tip{margin-top:14px;color:var(--soft);font-size:15px}
+
+#send{background:var(--sun);color:var(--navy);color-scheme:light}
+#send .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,5vw,56px);margin-top:18px}
+#send select,#send input,#send textarea{background:#fff;border-color:var(--navy);color:var(--navy)}
+#total{font-size:clamp(38px,6vw,60px);line-height:1.1;font-weight:700;margin-top:20px}
+#dec{font-size:18px}#dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#dates input{padding:0 6px}
+textarea{width:100%;min-height:210px;border:2px solid;border-radius:14px;padding:14px;font-size:16px;line-height:1.5;resize:vertical;display:block}
+#copy{width:100%;min-height:64px;margin-top:12px;background:var(--navy);border-color:var(--navy);color:#fff;font-size:20px;font-weight:600}
+#send :focus-visible{outline-color:var(--navy)}
+
+dialog{border:0;border-radius:24px;padding:24px;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(8 13 40/.65)}
+.row{border-top:2px solid var(--line);padding-block:16px;margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row .wide{grid-column:1/-1}.row .bare{justify-self:start;color:var(--miss)}
+.acts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px}.acts button{min-height:58px}
+#toast{position:fixed;z-index:5;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:#0b1236;color:#fff;border:2px solid #fff;border-radius:16px;padding:10px 10px 10px 18px;display:flex;align-items:center;gap:12px}
+#toast span{flex:1}#toast button{background:var(--sun);color:var(--navy);border:0}
+@media(max-width:600px){.hero,#send .cols{grid-template-columns:minmax(0,1fr)}.hero{gap:14px;margin-top:8px}#clock{max-width:210px}.calhead h2{flex-basis:100%}.calhead #now{margin-right:auto}.hero>div{text-align:center}}
+button,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{-webkit-user-select:none;user-select:none}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}input::-webkit-date-and-time-value{text-align:left}
+#tabs{display:none}
+@media(max-width:600px){
+body{padding-bottom:76px}
+body[data-tab=clock] :is(#month,#send),body[data-tab=month] :is(#top,#note,#send),body[data-tab=send] :is(#top,#note,#month){display:none}
+#top{min-height:calc(100svh - 76px - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding-bottom:20px}
+#top>.in{width:100%;flex:1;display:flex;flex-direction:column}.hero{flex:1;align-content:space-evenly}
+#clock{max-width:min(270px,36svh)}#go{min-height:104px;font-size:32px;margin-top:18px}#fix{margin-top:12px}
+#top:has(#missed:not([hidden])) #clock{display:none}
+#send{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);min-height:calc(100svh - 76px - env(safe-area-inset-bottom,0px))}
+.day{min-height:64px}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;z-index:4;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+#tabs button{border:0;background:none;min-height:62px;padding:4px;font-size:14px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{background:var(--work);color:#fff;font-weight:600}
+#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max-height:92dvh;overscroll-behavior:contain;padding:22px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+#rows input{padding:0 8px}#add{width:100%}
+}
+@media(max-width:600px) and (max-height:640px){#top{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}#clock{max-width:26svh}#say{font-size:28px}#sub{margin-top:2px;font-size:16px}#go{min-height:80px;margin-top:10px}#fix{margin-top:8px}.hero{gap:6px;margin-top:0}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.seg button{padding:4px;font-size:16px;background:none;border-color:var(--navy)}.seg [aria-pressed=true]{background:var(--navy);color:#fff;font-weight:600}
+#step{display:flex;align-items:center;gap:10px;margin-top:18px}#step div{flex:1;text-align:center}#step b{display:block;font-size:22px;line-height:1.2;font-weight:600}#step span{font-size:15px}
+#step button{background:none;border-color:var(--navy);min-width:52px;padding:4px}
+#last,#gap{width:100%;margin-top:14px;background:#fff;border-color:var(--navy);line-height:1.35}#gap{border:3px solid #c9302c;text-align:left;border-radius:14px}
+#log{width:100%;margin-top:14px;padding:10px 14px;border:0;background:color-mix(in srgb,var(--t) 11%,transparent);color:inherit;font-size:16px;font-weight:400;display:block}
+#log span{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}#log span+span{margin-top:3px}#log .sum{font-weight:600;font-size:18px}
+.day i{display:flex;gap:3px;height:5px}.day i u{width:5px;height:5px;border-radius:9px;background:currentColor}
+#dsum{margin-top:4px;color:var(--soft)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px;align-items:end;gap:10px;padding-block:12px 0;margin-top:14px}.row .len{grid-column:1/-1;font-weight:600;display:flex;justify-content:space-between;gap:10px}.row .len span{font-weight:400;color:var(--soft)}
+.row .x{height:52px;padding:0;color:var(--miss);font-size:22px}#add{margin-top:18px}#still{margin-top:12px;font-size:15px;color:var(--soft)}
+@media(max-width:600px){.hero{display:flex;flex-direction:column;align-items:stretch}.hero>div{flex:none}#clock{flex:1 1 0;width:auto;max-width:100%;min-height:84px;max-height:min(270px,36svh);margin:auto}}
+@media(max-width:600px) and (max-height:640px){#clock{max-width:100%;max-height:26svh;min-height:64px}#log{margin-top:8px;padding:6px 12px;min-height:44px;font-size:15px}#log .sum{font-size:16px}}
+#dt:focus{outline:none}
+@media(max-width:350px){.seg{gap:4px}.seg button{font-size:14px;padding:2px}#step b{font-size:19px}#dt{font-size:24px}.row input,#dates input{font-size:16px}input::-webkit-calendar-picker-indicator{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="top" class="band"><div class="in">
+  <h1>My work hours</h1>
+  <div class="hero">
+    <svg id="clock" viewBox="0 0 240 246" role="img" aria-label="Wall clock showing the time now">
+      <ellipse cx="120" cy="130" rx="112" ry="113" fill="#0b1236" opacity=".28"/>
+      <circle cx="120" cy="118" r="114" fill="#18235a"/><circle cx="120" cy="118" r="107" fill="#e8463f"/>
+      <path d="M22 76A107 107 0 0 1 164 20" fill="none" stroke="#ff8d80" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="120" cy="118" r="94" fill="#fff"/>
+      <g id="arcs" fill="none" stroke="#ffd036" stroke-width="15"></g>
+      <g id="nums" fill="#18235a" font-size="19" font-weight="600" text-anchor="middle"></g>
+      <g stroke="#18235a" stroke-linecap="round"><line id="hh" x1="120" y1="118" x2="120" y2="78" stroke-width="9"/><line id="mh" x1="120" y1="118" x2="120" y2="58" stroke-width="6"/></g>
+      <line id="sh" x1="120" y1="132" x2="120" y2="54" stroke="#e8463f" stroke-width="2.5" stroke-linecap="round"/><circle cx="120" cy="118" r="7" fill="#e8463f"/>
+    </svg>
+    <div>
+      <p id="say" aria-live="polite">One moment</p><p id="sub">Getting your hours</p>
+      <button id="log" hidden aria-label="Today’s times. Tap to change them."></button>
+      <button id="go" disabled>Clock in</button>
+      <button id="fix" class="bare" disabled>Forgot to press it? Fix today</button>
+    </div>
+  </div>
+  <div id="missed" hidden><h2 id="mt"></h2><p id="ms"></p>
+    <form id="mf"><label>I left at<input type="time" id="mo" required></label><button type="button" id="mq"></button><button class="main">Save</button></form><p class="err" id="me" role="alert"></p></div>
+</div></section>
+<div id="note" class="band" style="padding-block:0" hidden><p class="in" id="notet"></p></div>
+
+<section id="month" class="band"><div class="in">
+  <div class="calhead"><h2 id="mon"></h2><button id="now">Today</button><button id="prev" aria-label="Month before">&#8592;</button><button id="next" aria-label="Month after">&#8594;</button></div>
+  <p id="sum"></p>
+  <div class="grid" id="dows"></div><div class="grid" id="cal" style="margin-top:6px"></div>
+  <p class="tip">Tap any day to see, add or change its times. Dots mean more than one clock-in that day.</p>
+</div></section>
+
+<section id="send" class="band"><div class="in"><h2>Hours for your boss</h2>
+  <div class="cols"><div>
+    <div class="seg" id="seg" role="group" aria-label="Which days?"><button data-v="m">Month</button><button data-v="w">Week</button><button data-v="2">2 weeks</button><button data-v="c">Dates</button></div>
+    <div id="step"><button id="back" aria-label="Earlier">&#8592;</button><div aria-live="polite"><b id="pt"></b><span id="ps"></span></div><button id="fwd" aria-label="Later">&#8594;</button></div>
+    <div id="dates" hidden><label>From<input type="date" id="d1"></label><label>To<input type="date" id="d2"></label></div>
+    <button id="last" hidden></button><p id="total"></p><p id="dec"></p><button id="gap" hidden></button><button id="share" hidden>Send to my boss</button><button id="copy">Copy the message</button></div>
+  <div><label>What your boss will get<textarea id="msg" readonly></textarea></label></div></div>
+  <div id="keep"><p>Your hours are saved on this phone. Save a copy sometimes, in case you lose or change your phone.</p><div><button id="bk">Save a copy</button><button id="rs">Bring back a copy</button><input type="file" id="rf" accept=".json,application/json" hidden aria-label="Choose a saved copy"></div></div>
+</div></section>
+
+<nav id="tabs" aria-label="Pages">
+  <button data-go="clock" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Clock</button>
+  <button data-go="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V7M16 2.8V7"/></svg>Calendar</button>
+  <button data-go="send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></svg>Send hours</button>
+</nav>
+<dialog id="dlg" aria-labelledby="dt"><form id="df" novalidate><h2 id="dt" tabindex="-1" autofocus></h2><p id="dsum" aria-live="polite"></p><div id="rows"></div><p id="still" hidden>Still at work? Leave the last “Finished” empty.</p>
+  <button type="button" id="add">Add another time</button><p class="err" id="de" role="alert" style="margin-top:12px"></p>
+  <div class="acts"><button type="button" id="cancel">Cancel</button><button class="main" id="ok">Save</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const day=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const shift=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>key(new Date()),hm=()=>{const d=new Date();return p2(d.getHours())+':'+p2(d.getMinutes())};
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const clock=t=>{const h=+t.slice(0,2);return(h%12||12)+':'+t.slice(3,5)+(h<12?' AM':' PM')};
+const nice=(k,o={weekday:'long',month:'long',day:'numeric'})=>day(k).toLocaleDateString('en-US',o);
+const short=k=>nice(k,{weekday:'short',month:'short',day:'numeric'});
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h&&r?`${h} h ${r} min`:h?`${h} h`:`${r} min`};
+const dec=m=>String(Math.round(m/.6)/100);
+const len=s=>s.out?Math.max(0,mins(s.out)-mins(s.in)-(s.brk||0)):0;
+const valid=s=>s&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&/^\d\d:\d\d$/.test(s.in)&&(!s.out||/^\d\d:\d\d$/.test(s.out));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+/* Every change is written to this device first (pend), then sent to the account and dropped from pend once confirmed. */
+let server=new Map,pend=store.get('pend',{}),col=null,live=false,ready=false,problem='',kept=true,busy=false;
+const all=()=>{const m=new Map(server);for(const i in pend)pend[i]?m.set(i,pend[i]):m.delete(i);
+  return[...m].filter(([,s])=>valid(s)).map(([id,s])=>({id,date:s.date,in:s.in,out:s.out||'',brk:Number(s.brk)||0})).sort((a,b)=>(a.date+a.in).localeCompare(b.date+b.in))};
+const body=s=>({date:s.date,in:s.in,out:s.out||'',brk:s.brk||0});
+function put(ch){for(const i in ch)pend[i]=ch[i]&&body(ch[i]);kept=store.set('pend',pend);render();flush()}
+async function flush(){
+  if(!col||busy)return;busy=true;let again=0;
+  try{for(let id;(id=Object.keys(pend)[0]);){const v=pend[id];
+    v?await col.doc(id).set(v):await col.doc(id).delete();
+    v?server.set(id,v):server.delete(id);
+    if(pend[id]===v)delete pend[id];store.set('pend',pend)}
+    if(problem==='local')problem=''}
+  catch(e){if(e?.code==='unavailable'||e?.code==='resource_exhausted'){problem='late';again=1}else problem='local'}
+  busy=false;render();if(again)setTimeout(flush,15000)}
+async function boot(){
+  const slow=setTimeout(()=>{ready=true;problem=problem||'late';render()},10000);
+  const local=()=>{clearTimeout(slow);ready=true;problem='local';render()};
+  try{
+    if(!window.claude?.use)return local();
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=await user?.id();
+    if(!db||!id)return local();
+    const c=db.collection('data/users/'+id);
+    c.onSnapshot(s=>{server=new Map(s.docs.map(d=>[d.id,d.data()]));
+      if(!s.metadata.fromCache){clearTimeout(slow);ready=true;live=true;if(problem==='late')problem='';if(!col){col=c;flush()}}
+      render()},local);
+  }catch{local()}}
+
+let view=new Date(),undoWith=null,tm;
+view=new Date(view.getFullYear(),view.getMonth(),1);
+const put_html=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+function render(){
+  const L=all(),t=today(),open=L.filter(s=>!s.out),cur=open.filter(s=>s.date===t).pop(),old=open.filter(s=>s.date<t)[0];
+  const T=L.filter(s=>s.date===t),done=T.reduce((a,s)=>a+len(s),0),back=T.some(s=>s.out),far=cur?Math.max(0,mins(hm())-mins(cur.in)):0;
+  $('top').className='band'+(cur?' on':'');document.querySelector('[name=theme-color]').content=cur?'#2b50d0':'#ffd036';
+  $('go').disabled=$('fix').disabled=!ready;
+  if(ready){
+    $('say').textContent=cur?'You’re at work':back?'You’re clocked out':'Ready to start?';
+    $('sub').textContent=cur?`Since ${clock(cur.in)}. That’s ${dur(far)}${back?'':' so far'}.`:back?'Coming back today? Just press the button again.':nice(t);
+    $('go').textContent=cur?'Clock out':back?'Clock in again':'Clock in';
+    /* every stretch of work today, newest last; long days fold the early ones into one line */
+    const cut=T.length>3?T.length-2:0,line=(a,b)=>`<span>${a}<b>${b}</b></span>`;
+    $('log').hidden=!back;
+    put_html($('log'),`<span class="sum">Today<b>${dur(done+far)}</b></span>`+(cut?line(`${cut} earlier times`,dur(T.slice(0,cut).reduce((a,s)=>a+len(s),0))):'')+T.slice(cut).map(s=>line(`${clock(s.in)} to ${s.out?clock(s.out):'now'}`,dur(s.out?len(s):far))).join(''))}
+  $('missed').hidden=!old||!ready;
+  if(old&&ready){const last=L.filter(s=>s.out&&s.date!==old.date).pop();
+    $('mt').textContent='When did you leave on '+nice(old.date)+'?';
+    $('ms').textContent=`No problem, it happens. You ${L.some(s=>s.date===old.date&&s.out)?'last clocked in':'started'} at ${clock(old.in)}.`;
+    if($('missed').dataset.id!==old.id){$('missed').dataset.id=old.id;$('mo').value='';$('me').textContent=''}
+    const q=last&&last.out>old.in;$('mq').hidden=!q;if(q){$('mq').textContent=clock(last.out)+', like last time';$('mq').value=last.out}}
+  const n=!kept?'This browser is not letting the page save. Write your times down, or open the page in another browser.':
+    problem==='late'?'Can’t reach your saved hours right now, so some may be missing here. You can still press the button. It will save when the connection is back.':'';
+  $('note').hidden=!n;$('notet').textContent=n;
+  put_html($('arcs'),L.filter(s=>s.date===t).map(s=>{const a=mins(s.in),b=Math.min(s.out?mins(s.out):mins(hm()),a+719);if(b<=a)return'';
+    const q=m=>{const r=m/720*2*Math.PI;return(120+86.5*Math.sin(r)).toFixed(1)+' '+(118-86.5*Math.cos(r)).toFixed(1)};
+    return`<path d="M${q(a)}A86.5 86.5 0 ${b-a>360?1:0} 1 ${q(b)}"/>`}).join(''));
+  /* calendar */
+  const y=view.getFullYear(),m=view.getMonth(),pre=y+'-'+p2(m+1),by={};
+  for(const s of L)(by[s.date]??=[]).push(s);
+  $('mon').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const M=L.filter(s=>s.date.startsWith(pre)),tot=M.reduce((a,s)=>a+len(s),0),nd=new Set(M.filter(s=>s.out).map(s=>s.date)).size;
+  $('sum').textContent=nd?`${dur(tot)} in ${nd} ${nd===1?'day':'days'}`:'No hours in this month yet';
+  $('next').disabled=pre>=t.slice(0,7);
+  let h='<i></i>'.repeat(view.getDay());
+  for(let d=1,N=new Date(y,m+1,0).getDate();d<=N;d++){const k=pre+'-'+p2(d),S=by[k]||[],miss=S.some(s=>!s.out&&k<t),on=S.some(s=>!s.out&&k===t),w=S.reduce((a,s)=>a+len(s),0);
+    const lab=miss?'?':on?'Now':S.length?dec(w)+'h':'';
+    h+=`<button class="day${miss?' m':S.length?' w':''}${k===t?' t':''}" data-k="${k}"${k>t||!ready?' disabled':''} aria-label="${esc(nice(k))}${miss?', finish time missing':on?', at work now':S.length?', '+dur(w)+(S.length>1?`, ${S.length} separate times`:''):', no hours'}"><span>${d}</span><b>${lab}</b><i>${S.length>1?'<u></u>'.repeat(Math.min(S.length,5)):''}</i></button>`}
+  put_html($('cal'),h);
+  report(L)}
+
+let mode='m',off=0; /* always opens on the month, which is what the boss asks for */
+const month=(d,o={month:'long',year:'numeric'})=>d.toLocaleDateString('en-US',o),md=k=>nice(k,{month:'short',day:'numeric'});
+function range(){const n=day(today()),s=shift(n,-n.getDay()+off*7);
+  if(mode==='m')return[key(new Date(n.getFullYear(),n.getMonth()+off,1)),key(new Date(n.getFullYear(),n.getMonth()+off+1,0))];
+  if(mode==='w')return[key(s),key(shift(s,6))];if(mode==='2')return[key(shift(s,-7)),key(shift(s,6))];
+  return[$('d1').value,$('d2').value]}
+function report(L=all()){
+  const c=mode==='c',t=today(),n=day(t);
+  for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.v===mode);
+  $('dates').hidden=!c;$('step').hidden=c;$('fwd').disabled=off>=0;
+  let[a,b]=range();if(a&&b&&a>b)[a,b]=[b,a];const ok=a&&b;
+  const S=ok?L.filter(s=>s.date>=a&&s.date<=b):[],T=S.reduce((x,s)=>x+len(s),0),by=new Map;
+  for(const s of S)by.has(s.date)?by.get(s.date).push(s):by.set(s.date,[s]);
+  if(ok&&!c){$('pt').textContent=mode==='m'?month(day(a)):`${md(a)} to ${md(b)}`;
+    const u=mode==='m'?'month':'week';$('ps').textContent=off===0?(mode==='2'?'Last week and this week':`This ${u} so far`):off===-1&&mode!=='2'?`Last ${u}`:''}
+  /* in the first week of a month the boss usually wants the one that just ended */
+  const p=new Date(n.getFullYear(),n.getMonth()-1,1);
+  $('last').hidden=!(mode==='m'&&off===0&&n.getDate()<8&&L.some(s=>s.date.startsWith(key(p).slice(0,7))));$('last').textContent=`Show ${month(p,{month:'long'})} instead`;
+  const nd=[...by.values()].filter(D=>D.some(s=>s.out)).length;
+  $('total').textContent=dur(T);$('dec').textContent=`${nd} ${nd===1?'day':'days'} worked. ${dec(T)} hours as a decimal.`;
+  const gap=S.find(s=>!s.out&&s.date<t);$('gap').hidden=!gap;if(gap){$('gap').dataset.k=gap.date;$('gap').textContent=`${short(gap.date)} has no finish time, so part of it isn’t counted. Tap to add it.`}
+  const lines=[...by].map(([k,D])=>`${short(k)}: ${dur(D.reduce((x,s)=>x+len(s),0))} (${D.map(s=>s.out?`${clock(s.in)} to ${clock(s.out)}${s.brk?` with a ${s.brk} min break`:''}`:`${clock(s.in)}, no finish time yet`).join(', ')})`);
+  $('msg').value=S.length?`My hours for ${mode==='m'?month(day(a)):`${md(a)} to ${md(b)}, ${b.slice(0,4)}`}\n\nTotal: ${dur(T)} (${dec(T)} hours)\n\n${lines.join('\n')}`:'No hours for these days yet.';
+  $('copy').disabled=!S.length}
+
+function toast(t,undo){clearTimeout(tm);undoWith=undo||null;$('tt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,undo?10000:4000)}
+$('undo').onclick=()=>{const u=undoWith;undoWith=null;$('toast').hidden=true;if(u)put(u)};
+$('go').onclick=()=>{
+  const t=today(),n=hm(),L=all(),cur=L.filter(s=>s.date===t&&!s.out).pop();
+  if(!cur){const id=newId();put({[id]:{date:t,in:n}});toast(`Clocked in at ${clock(n)}`,{[id]:null})}
+  else if(n<=cur.in){put({[cur.id]:null});toast('That was under a minute, so it isn’t counted',{[cur.id]:cur})}
+  else{put({[cur.id]:{...cur,out:n}});toast(`Clocked out at ${clock(n)}. Nice work.`,{[cur.id]:cur})}
+  /* guards against a double tap turning clock in into clock out */
+  $('go').style.pointerEvents='none';setTimeout(()=>$('go').style.pointerEvents='',1200)};
+$('fix').onclick=$('log').onclick=()=>edit(today());
+const finish=v=>{const s=all().find(x=>x.id===$('missed').dataset.id);if(!s)return;
+  if(!v)return $('me').textContent='Pick the time you left.';
+  if(v<=s.in)return $('me').textContent=`That is before you started (${clock(s.in)}). Check AM and PM.`;
+  if(all().some(x=>x.date===s.date&&x.in>=s.in&&x.id!==s.id&&x.in<v))return $('me').textContent='That runs into a later time on the same day. Pick an earlier one.';
+  put({[s.id]:{...s,out:v}});toast(`Saved. ${dur(len({...s,out:v}))} on ${short(s.date)}`,{[s.id]:s})};
+$('mf').noValidate=true;$('mf').onsubmit=e=>{e.preventDefault();finish($('mo').value)};$('mq').onclick=()=>finish($('mq').value);
+
+/* one day's times */
+let ed=null;
+const rowHTML=s=>`<div class="row" data-id="${esc(s.id)}"><p class="len"></p><label>Started<input type="time" class="a" id="a-${esc(s.id)}" value="${esc(s.in)}"></label><label>Finished<input type="time" class="b" id="b-${esc(s.id)}" value="${esc(s.out)}"></label><button type="button" class="x">&#215;</button>
+${s.brk?`<label class="wide">Unpaid break<select class="c" id="c-${esc(s.id)}"><option value="${s.brk}">${s.brk} minutes</option><option value="0">No break</option></select></label>`:''}</div>`;
+/* keeps each time's number and length, and the day's total, right while times are typed */
+function sums(){let T=0,n=0;const R=[...$('rows').children];
+  for(const r of R){const s={in:r.querySelector('.a').value,out:r.querySelector('.b').value,brk:+(r.querySelector('.c')?.value||0)},m=s.in&&s.out>s.in?len(s):0;T+=m;n++;
+    r.querySelector('.len').innerHTML=`${R.length>1?'Time '+n:'Your time'}<span>${m?dur(m):s.in&&!s.out&&ed.k===today()?'at work now':''}</span>`;r.querySelector('.x').setAttribute('aria-label',`Remove time ${n}`)}
+  $('dsum').textContent=T?`${dur(T)} in total`:R.length?'Add when you started and finished':'No times on this day';$('add').textContent=R.length?'Add another time':'Add a time'}
+const addRow=()=>{$('rows').insertAdjacentHTML('beforeend',rowHTML({id:newId(),in:'',out:'',brk:0}));sums();$('rows').lastChild.scrollIntoView({block:'nearest'})};
+function edit(k){const S=all().filter(s=>s.date===k);ed={k,S};$('dt').textContent=nice(k);$('de').textContent='';$('still').hidden=k!==today();$('rows').innerHTML=S.map(rowHTML).join('');$('dlg').showModal();S.length?sums():addRow()}
+$('add').onclick=addRow;$('cancel').onclick=()=>$('dlg').close();$('rows').oninput=()=>{$('de').textContent='';sums()};
+$('rows').onclick=e=>{if(e.target.matches('.x')){e.target.closest('.row').remove();$('de').textContent='';sums()}};
+$('df').onsubmit=e=>{e.preventDefault();
+  const bad=m=>{$('de').textContent=m;$('de').scrollIntoView({block:'nearest'})},R=[];
+  for(const r of $('rows').children){const s={id:r.dataset.id,date:ed.k,in:r.querySelector('.a').value,out:r.querySelector('.b').value,brk:+(r.querySelector('.c')?.value||0)};
+    if(!s.in&&!s.out&&!ed.S.some(x=>x.id===s.id))continue;
+    if(!s.in)return bad('Add the time you started.');
+    if(!s.out&&ed.k<today())return bad('Add the time you finished.');
+    if(s.out&&s.out<=s.in)return bad('The finish is before the start. Check AM and PM.');
+    if(ed.k===today()&&(s.in>hm()||s.out>hm()))return bad('That time hasn’t happened yet. Check AM and PM.');
+    if(s.out&&s.brk>=mins(s.out)-mins(s.in))return bad('The break is longer than the work time.');
+    R.push(s)}
+  R.sort((x,y)=>x.in.localeCompare(y.in));
+  for(let i=1;i<R.length;i++){if(!R[i-1].out)return bad(`Add when you finished the time that started at ${clock(R[i-1].in)}.`);
+    if(R[i].in<R[i-1].out)return bad(`${clock(R[i].in)} is before you finished at ${clock(R[i-1].out)}. Please check those two.`)}
+  const ch={},un={};
+  for(const s of R){const o=ed.S.find(x=>x.id===s.id);if(!o||JSON.stringify(body(o))!==JSON.stringify(body(s))){ch[s.id]=s;un[s.id]=o||null}}
+  for(const o of ed.S)if(!R.some(s=>s.id===o.id)){ch[o.id]=null;un[o.id]=o}
+  $('dlg').close();if(Object.keys(ch).length){put(ch);toast(`${short(ed.k)} is saved`,un)}};
+
+document.body.dataset.tab='clock';
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.tab=b.dataset.go;for(const x of $('tabs').children)x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current');scrollTo(0,0)};
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b)edit(b.dataset.k)};
+const go=n=>{const d=new Date();view=n?new Date(view.getFullYear(),view.getMonth()+n,1):new Date(d.getFullYear(),d.getMonth(),1);render()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('now').onclick=()=>go(0);
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.v;off=0;
+  if(mode==='c'&&!$('d1').value){const d=new Date();$('d1').value=key(new Date(d.getFullYear(),d.getMonth(),1));$('d2').value=today()}report()};
+$('back').onclick=()=>{off--;report()};$('fwd').onclick=()=>{off=Math.min(0,off+1);report()};$('last').onclick=()=>{off=-1;report()};$('gap').onclick=()=>edit($('gap').dataset.k);
+$('d1').onchange=$('d2').onchange=()=>report();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);toast('Copied. Now paste it into a message to your boss.')}catch{$('msg').focus();$('msg').select();toast('Press and hold the message, then choose Copy.')}};
+
+$('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span class="dow">${d}</span>`).join('');
+$('nums').innerHTML=Array.from({length:12},(_,i)=>{const r=(i+1)*Math.PI/6;return`<text x="${(120+66*Math.sin(r)).toFixed(1)}" y="${(125-66*Math.cos(r)).toFixed(1)}">${i+1}</text>`}).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm)$('sh').remove();
+let lastMin='';
+function tick(){const d=new Date(),m=d.getMinutes()+d.getSeconds()/60;
+  $('hh').setAttribute('transform',`rotate(${(d.getHours()%12*30+m/2).toFixed(1)} 120 118)`);$('mh').setAttribute('transform',`rotate(${(m*6).toFixed(1)} 120 118)`);
+  if(!calm)$('sh').setAttribute('transform',`rotate(${d.getSeconds()*6} 120 118)`);
+  const k=today()+hm();if(k!==lastMin){lastMin=k;render()}}
+tick();setInterval(tick,1000);boot();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+addEventListener('storage',e=>{if(e.key==='pend'){pend=store.get('pend',{});render()}});
+if(navigator.share){$('share').hidden=false;$('copy').classList.add('second');
+  $('share').onclick=()=>$('copy').disabled?toast('No hours for these days yet.'):navigator.share({text:$('msg').value}).catch(e=>{if(e.name!=='AbortError')$('copy').click()})}
+$('bk').onclick=async()=>{const f=new File([JSON.stringify({app:'my-work-hours',shifts:all()},null,1)],`my-work-hours-${today()}.json`,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('Copy saved to your downloads.')};
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{const f=$('rf').files[0];$('rf').value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='my-work-hours')throw 0;const have=all(),ch={},un={};
+    for(const s of j.shifts)if(valid(s)&&!have.some(h=>h.id===s.id||h.date===s.date&&h.in===s.in)){const id=String(s.id||newId());ch[id]={...s,brk:Number(s.brk)||0};un[id]=null}
+    const n=Object.keys(ch).length;if(n){put(ch);toast(`${n} ${n===1?'time':'times'} brought back`,un)}else toast('Everything in that copy is already here.')}
+  catch{toast('That file is not a saved copy of your hours.')}};
+}
+</script>
+</body>
+</html>
