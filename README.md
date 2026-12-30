@@ -10,6 +10,10 @@ A clock in / clock out app for phones, kept as simple as possible.
 
 Import this repository in Vercel, choose **Other** as the framework, and leave the build settings empty. There is no build step.
 
+## Put it on an iPhone
+
+Open the site in Safari. It shows the steps for adding it to the Home Screen. Start clocking in from the new icon, because the icon and Safari keep separate hours.
+
 ## Run it on a computer
 
 `npx serve .`
@@ -18,4 +22,4 @@ Import this repository in Vercel, choose **Other** as the framework, and leave t
 
 Only in the browser on the phone, under the `localStorage` key `pend`. Changes to the app must keep that key and its format (`{id: {date, in, out, brk}}`), or saved hours will be lost. "Save a copy" under Send hours makes a backup file.
 
-After changing the app, raise the version in `sw.js` (`hours-v2`) so phones pick it up.
+After changing the app, raise the version in `sw.js` (`hours-v3`) so phones pick it up.
