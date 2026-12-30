@@ -118,10 +118,10 @@ dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max
 @media(max-width:600px) and (max-height:640px){#clock{max-width:100%;max-height:26svh;min-height:64px}#log{margin-top:8px;padding:6px 12px;min-height:44px;font-size:15px}#log .sum{font-size:16px}}
 #dt:focus,#it:focus{outline:none}
 #inst .pic{width:76px;height:76px;border-radius:18px;display:block;margin:0 auto 14px}#inst h2,#inst>p{text-align:center}#inst>p{margin-top:8px}
-#inst ol{margin:18px 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}#inst li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
-#inst li::before{content:counter(s);width:36px;height:36px;border-radius:99px;background:var(--sun);color:var(--navy);font-weight:700;display:grid;place-items:center}
-#inst li svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:var(--work);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#inst small{display:block;font-size:15px;color:var(--soft)}
-#inst .bare{width:100%}
+dialog ol{margin:18px 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:12px}dialog li{counter-increment:s;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
+dialog li::before{content:counter(s);width:36px;height:36px;border-radius:99px;background:var(--sun);color:var(--navy);font-weight:700;display:grid;place-items:center}
+dialog li svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:var(--work);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}dialog small{display:block;font-size:15px;color:var(--soft)}
+#inst .bare,#cl{width:100%}#keep #cl{flex-basis:100%}#cloud p{margin-top:8px}#cloud label{margin-top:16px}#cloud .main{width:100%;min-height:58px;margin-top:14px}#cloud .bare{width:100%}#dt:focus,#ct:focus{outline:none}
 @media(max-width:350px){.seg{gap:4px}.seg button{font-size:14px;padding:2px}#step b{font-size:19px}#dt{font-size:24px}.row input,#dates input{font-size:16px}input::-webkit-calendar-picker-indicator{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -166,7 +166,7 @@ dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max
     <div id="dates" hidden><label>From<input type="date" id="d1"></label><label>To<input type="date" id="d2"></label></div>
     <button id="last" hidden></button><p id="total"></p><p id="dec"></p><button id="gap" hidden></button><button id="share" hidden>Send to my boss</button><button id="copy">Copy the message</button></div>
   <div><label>What your boss will get<textarea id="msg" readonly></textarea></label></div></div>
-  <div id="keep"><p>Your hours are saved on this phone. Save a copy sometimes, in case you lose or change your phone.</p><div><button id="bk">Save a copy</button><button id="rs">Bring back a copy</button><input type="file" id="rf" accept=".json,application/json" hidden aria-label="Choose a saved copy"></div></div>
+  <div id="keep"><p id="kt">Your hours are saved on this phone. Save a copy sometimes, in case you lose or change your phone.</p><div><button id="cl" hidden>Widget and online saving</button><button id="bk">Save a copy</button><button id="rs">Bring back a copy</button><input type="file" id="rf" accept=".json,application/json" hidden aria-label="Choose a saved copy"></div></div>
 </div></section>
 
 <nav id="tabs" aria-label="Pages">
@@ -184,6 +184,18 @@ dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;max
   <li><span>Close this page and open <b>My hours</b> from its new picture</span></li></ol>
   <p id="ikeep" hidden>You already have hours saved here, and they don’t move by themselves. First tap Not now, open Send hours and tap Save a copy. Later, tap Bring back a copy in the new app.</p>
   <button type="button" class="bare" id="ino">Not now</button></dialog>
+<dialog id="cloud" aria-labelledby="ct"><h2 id="ct" tabindex="-1" autofocus>Widget and online saving</h2>
+  <form id="cf" novalidate><p>Enter the secret code once. Your hours are then also saved online, and you can clock in and out from a widget.</p><label>Secret code<input id="cc" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label><p class="err" id="ce" role="alert"></p><button class="main">Turn on</button></form>
+  <div id="con"><p>Your hours are saved online and on this phone.</p>
+    <button type="button" class="main" id="wl">Copy the widget link</button>
+    <ol><li><span>Copy the link above. Keep it private: anyone who has it can clock in or out.</span></li>
+    <li><span>Open the <b>Shortcuts</b> app and tap <b>+</b><small>Add the action “Get Contents of URL” and paste the link into it.</small></span></li>
+    <li><span>Open that action’s arrow and set Method to <b>POST</b></span></li>
+    <li><span>Add the action <b>Show Notification</b><small>Replace its text with “Contents of URL”. Name the shortcut Clock in or out.</small></span></li>
+    <li><span>Run it once and choose <b>Always Allow</b><small>This is a real press. Fix it afterwards on the Clock page.</small></span></li>
+    <li><span>Hold an empty spot on the Home Screen and add a <b>Shortcuts</b> widget<small>Then pick this shortcut for it.</small></span></li></ol>
+    <button type="button" class="bare" id="coff">Turn off online saving on this phone</button></div>
+  <button type="button" class="bare" id="cx">Close</button></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
 
 <script>
@@ -205,33 +217,34 @@ const valid=s=>s&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&/^\d\d:\d\d$/.test(s.in)&&(!
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 
-/* Every change is written to this device first (pend), then sent to the account and dropped from pend once confirmed. */
-let server=new Map,pend=store.get('pend',{}),col=null,live=false,ready=false,problem='',kept=true,busy=false;
+/* pend holds what this phone has not sent yet, and without online saving that is everything.
+   With online saving, srv is this phone's copy of what is online. An entry leaves pend only once it is safely in srv. */
+let server=new Map(Object.entries(store.get('srv',{}))),pend=store.get('pend',{}),code=store.get('code',''),known=store.get('rev',0),link=store.get('link',''),
+  ready=false,problem='',kept=true,busy=false,retry,gate,away=0;
 const all=()=>{const m=new Map(server);for(const i in pend)pend[i]?m.set(i,pend[i]):m.delete(i);
   return[...m].filter(([,s])=>valid(s)).map(([id,s])=>({id,date:s.date,in:s.in,out:s.out||'',brk:Number(s.brk)||0})).sort((a,b)=>(a.date+a.in).localeCompare(b.date+b.in))};
 const body=s=>({date:s.date,in:s.in,out:s.out||'',brk:s.brk||0});
 function put(ch){for(const i in ch)pend[i]=ch[i]&&body(ch[i]);kept=store.set('pend',pend);render();flush()}
+async function call(code,changes){
+  const r=await fetch('/api/hours',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,changes,tz:Intl.DateTimeFormat().resolvedOptions().timeZone}),signal:AbortSignal.timeout(12000)});
+  if(r.status===401)throw Error('code');if(!r.ok)throw Error('late');return r.json()}
 async function flush(){
-  if(!col||busy)return;busy=true;let again=0;
-  try{for(let id;(id=Object.keys(pend)[0]);){const v=pend[id];
-    v?await col.doc(id).set(v):await col.doc(id).delete();
-    v?server.set(id,v):server.delete(id);
-    if(pend[id]===v)delete pend[id];store.set('pend',pend)}
-    if(problem==='local')problem=''}
-  catch(e){if(e?.code==='unavailable'||e?.code==='resource_exhausted'){problem='late';again=1}else problem='local'}
-  busy=false;render();if(again)setTimeout(flush,15000)}
-async function boot(){
-  const slow=setTimeout(()=>{ready=true;problem=problem||'late';render()},10000);
-  const local=()=>{clearTimeout(slow);ready=true;problem='local';render()};
-  try{
-    if(!window.claude?.use)return local();
-    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=await user?.id();
-    if(!db||!id)return local();
-    const c=db.collection('data/users/'+id);
-    c.onSnapshot(s=>{server=new Map(s.docs.map(d=>[d.id,d.data()]));
-      if(!s.metadata.fromCache){clearTimeout(slow);ready=true;live=true;if(problem==='late')problem='';if(!col){col=c;flush()}}
-      render()},local);
-  }catch{local()}}
+  if(!code||busy)return;busy=true;clearTimeout(retry);const c=code;
+  try{for(let more=true;more;){const sent={...pend},r=await call(c,sent);if(code!==c)break;
+    /* the online copy is older than this phone's, so the database was emptied or replaced: send everything again */
+    if(r.rev<known){known=0;store.set('rev',0);for(const[i,s]of server)if(!(i in pend))pend[i]=s;kept=store.set('pend',pend);continue}
+    server=new Map(Object.entries(r.shifts));known=r.rev;link=r.link;
+    if(store.set('srv',r.shifts)){store.set('rev',known);store.set('link',link);for(const i in sent)if(pend[i]===sent[i])delete pend[i];kept=store.set('pend',pend)}else{kept=false;break}
+    more=Object.keys(pend).length>0}
+    problem=''}
+  catch(e){problem=e.message==='code'?'code':'late';if(problem==='late')retry=setTimeout(flush,20000)}
+  busy=false;clearTimeout(gate);ready=true;render()}
+/* The widget may have clocked her in since the app was last open, so look before the button can be pressed, but never wait long. */
+function wake(){if(!code||!navigator.onLine){ready=true;render();return flush()}
+  ready=false;render();clearTimeout(gate);gate=setTimeout(()=>{ready=true;render()},2500);flush()}
+function boot(){wake();$('cl').hidden=!code;if(!code)fetch('/api/hours').then(r=>r.json()).then(j=>$('cl').hidden=!j.on).catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(Date.now()-away>15000)wake()});
+addEventListener('online',()=>flush());
 
 let view=new Date(),undoWith=null,tm;
 view=new Date(view.getFullYear(),view.getMonth(),1);
@@ -256,7 +269,9 @@ function render(){
     if($('missed').dataset.id!==old.id){$('missed').dataset.id=old.id;$('mo').value='';$('me').textContent=''}
     const q=last&&last.out>old.in;$('mq').hidden=!q;if(q){$('mq').textContent=clock(last.out)+', like last time';$('mq').value=last.out}}
   const n=!kept?'This browser is not letting the page save. Write your times down, or open the page in another browser.':
-    problem==='late'?'Can’t reach your saved hours right now, so some may be missing here. You can still press the button. It will save when the connection is back.':'';
+    problem==='late'?'No connection right now. Use the app as normal. Your hours are safe on this phone and will be saved online later.':
+    problem==='code'?'Online saving has stopped because the secret code is not right. Your hours are still safe on this phone.':'';
+  $('kt').textContent=code&&problem!=='code'?'Your hours are saved online and on this phone.':'Your hours are saved on this phone. Save a copy sometimes, in case you lose or change your phone.';
   $('note').hidden=!n;$('notet').textContent=n;
   put_html($('arcs'),L.filter(s=>s.date===t).map(s=>{const a=mins(s.in),b=Math.min(s.out?mins(s.out):mins(hm()),a+719);if(b<=a)return'';
     const q=m=>{const r=m/720*2*Math.PI;return(120+86.5*Math.sin(r)).toFixed(1)+' '+(118-86.5*Math.cos(r)).toFixed(1)};
@@ -366,7 +381,7 @@ let lastMin='';
 function tick(){const d=new Date(),m=d.getMinutes()+d.getSeconds()/60;
   $('hh').setAttribute('transform',`rotate(${(d.getHours()%12*30+m/2).toFixed(1)} 120 118)`);$('mh').setAttribute('transform',`rotate(${(m*6).toFixed(1)} 120 118)`);
   if(!calm)$('sh').setAttribute('transform',`rotate(${d.getSeconds()*6} 120 118)`);
-  const k=today()+hm();if(k!==lastMin){lastMin=k;render()}}
+  const k=today()+hm();if(k!==lastMin){lastMin=k;render();if(!document.hidden)flush()}}
 tick();setInterval(tick,1000);boot();
 navigator.storage?.persist?.().catch(()=>{});
 /* On iPhone the Home Screen app and Safari keep separate hours, so ask for the icon before she starts using Safari. */
@@ -374,7 +389,16 @@ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='Ma
 if(ios&&!navigator.standalone&&!matchMedia('(display-mode:standalone)').matches&&!store.get('noinst',0)){$('ikeep').hidden=!all().length;$('inst').showModal()}
 $('ino').onclick=()=>{if(all().length)store.set('noinst',1);$('inst').close()};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-addEventListener('storage',e=>{if(e.key==='pend'){pend=store.get('pend',{});render()}});
+addEventListener('storage',e=>{if(e.key==='pend'||e.key==='srv'){pend=store.get('pend',{});server=new Map(Object.entries(store.get('srv',{})));render()}});
+const cloud=()=>{const on=code&&problem!=='code';$('cf').hidden=on;$('con').hidden=!on;$('ce').textContent=''};
+$('cl').onclick=()=>{cloud();$('cloud').showModal()};$('cx').onclick=()=>$('cloud').close();
+$('cf').onsubmit=async e=>{e.preventDefault();const c=$('cc').value.trim();if(!c)return $('ce').textContent='Type the secret code first.';
+  $('ce').textContent='Checking…';
+  try{await call(c,{});code=c;store.set('code',c);$('cc').value='';problem='';await flush();cloud();toast('Online saving is on')}
+  catch(x){$('ce').textContent=x.message==='code'?'That code is not right. Check it and try again.':'Can’t connect right now. Please try again in a moment.'}};
+$('wl').onclick=async()=>{try{await navigator.clipboard.writeText(link);$('wl').textContent='Link copied'}catch{$('wl').textContent='Could not copy. Please try again.'}setTimeout(()=>$('wl').textContent='Copy the widget link',4000)};
+$('coff').onclick=()=>{const keep={};for(const s of all())keep[s.id]=body(s);if(!store.set('pend',keep))return;
+  pend=keep;server=new Map;code='';known=0;link='';problem='';for(const k of['srv','code','rev','link'])localStorage.removeItem(k);render();cloud();toast('Online saving is off. Your hours are still on this phone.')};
 if(navigator.share){$('share').hidden=false;$('copy').classList.add('second');
   $('share').onclick=()=>$('copy').disabled?toast('No hours for these days yet.'):navigator.share({text:$('msg').value}).catch(e=>{if(e.name!=='AbortError')$('copy').click()})}
 $('bk').onclick=async()=>{const f=new File([JSON.stringify({app:'my-work-hours',shifts:all()},null,1)],`my-work-hours-${today()}.json`,{type:'application/json'});
